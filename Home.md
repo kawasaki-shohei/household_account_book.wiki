@@ -1,6 +1,7 @@
 # バージョン
 - ruby 2.3.0
 - rails 5.1.4
+- PostgreSQL 10.1
 
 # staging環境ログインアカウント
 - URL  
