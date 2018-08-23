@@ -1,1 +1,1 @@
-![ER図](household_account_book.wiki/images/erd.pdf)
+![ER図](household_account_book/erd.png)
