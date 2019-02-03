@@ -1,1 +1,1 @@
-![ER図](household_account_book/erd.png)
+![ER図](https://github.com/shoooohei/household_account_book/blob/master/erd.png)
