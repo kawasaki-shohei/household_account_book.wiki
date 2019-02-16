@@ -1,7 +1,7 @@
 # バージョン
-- ruby 2.3.0
-- rails 5.1.4
-- PostgreSQL 10.1
+- ruby 2.5.1
+- rails 5.2.2
+- PostgreSQL 10.6
 
 # staging環境ログインアカウント
 - URL  
@@ -29,6 +29,17 @@ herokuの場合はこれをしてデプロイしないとassetsが反映され�
 `heroku run rails db:migrate --remote staging`  
 or  
 `heroku run rails db:migrate --app stage-habfoc`
+
+# 本番環境デプロイ方法
+1. habfocのgitリポジトリを追加  
+`git remote add production HEROKU-GIT-URL`  
+2. masterブランチにマージ
+3. masterブランチをpush  
+`git push production master`
+4. マイグレーション  
+`heroku run rails db:migrate --remote production`  
+or  
+`heroku run rails db:migrate --app habfoc`
 
 # stylesheet適応方法
 デフォルトなら`rails g`コマンドでassetsやhelperが自動生成されるが、  
