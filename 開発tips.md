@@ -1,0 +1,237 @@
+# MiddleWareバージョン
+- ruby 2.5.1
+- rails 5.2.2
+- PostgreSQL 10.6
+
+# ライブラリバージョン
+- AdminLTE 2.4.5
+- Bootstrap 3.3.7
+- jquery 3
+- jquery-ui 1.11.4
+
+
+# ローカル開発
+credentials編集
+```
+EDITOR=vim bin/rails credentials:edit
+```
+credentials確認
+```
+bin/rails credentials:show
+```
+config/master.key は，存在していなければ作られるし，存在していればそれが使われる。
+master.keyはgitには絶対にあげない。
+
+
+### ■ 新機能を追加したときのチェックリスト
+- [ ] 通知しなくてもいいか
+- [ ] 計算方法を記載したか
+- [ ] Homeに記載したか
+- [ ] READMEに記載することはあるか
+
+
+# staging環境ログインアカウント
+- URL  
+https://stage-habfoc.herokuapp.com/
+
+- credentialsを確認
+```
+bin/rails credentials:show
+```
+
+# stylesheet適応方法
+デフォルトなら`rails g`コマンドでassetsやhelperが自動生成されるが、  
+`application.rb`で自動生成しないようにしてあるため、
+scssファイルを足したいなら、`app/assets/stylesheets/`配下にファイルを作成し、  
+`app/assets/stylesheets/application.css`に`@import 'ファイル名';`を追記する。
+
+# AdminLTEの適応方法
+bootstrapやjqueryはgemを使わずに、
+AdminLTEをyarnでインストールして、それに依存して一緒にインストールされている。
+### ■ yarnでインストール
+```
+yarn add admin-lte@2.4.5
+```
+.gitignoreに`/node_modules/*`が記述されてgit管理から外れており、  
+node_modulesをgit管理してサーバーにあげてみたけど、結局はapplication.cssが間違っていただけで、  
+node_modulesはgit管理しなくてもいいし、assets precompileしてデプロイすれば、  
+本番サーバーにnode_modulesファイルをあげなくてもいい。
+
+### ■ JSファイルの読み込み
+app/assets/javascripts/application.js
+```js
+//= require jquery/dist/jquery.min
+//= require bootstrap/dist/js/bootstrap.min
+//= require admin-lte/dist/js/adminlte.min
+//= require admin-lte/plugins/jQueryUI/jquery-ui.min
+```
+
+### ■ CSSファイルの読み込み
+app/assets/stylesheets/application.css  
+これだと本番でherokuの本番では読み込めなかった。
+```css
+@import 'font-awesome/css/font-awesome.min';
+@import 'bootstrap/dist/css/bootstrap.min';
+@import 'admin-lte/dist/css/AdminLTE.min';
+@import 'admin-lte/dist/css/skins/skin-red.min';
+```
+以下に変更
+```css
+/*
+*= require_self
+*= require font-awesome/css/font-awesome.min
+*= require bootstrap/dist/css/bootstrap.min
+*= require admin-lte/dist/css/AdminLTE.min
+*= require admin-lte/dist/css/skins/skin-red.min
+*= require_tree .
+*/
+```
+これでAdminLTEは反映されたが、font-awesomeが読み込まれなかったので、  
+`gem font-awesome-rails`を入れて、最終的に以下にするとherokuでも読み込まれた。
+```css
+/*
+*= require_self
+*= require font-awesome
+*= require bootstrap/dist/css/bootstrap.min
+*= require admin-lte/dist/css/AdminLTE.min
+*= require admin-lte/dist/css/skins/skin-red.min
+*= require_tree .
+*/
+```
+
+### ■  レイアウト app/views/layouts/application.html.erb
+初期と同じように下記を埋め込むだけ
+```html
+<%= stylesheet_link_tag 'application' %>
+<%= javascript_include_tag 'application' %>
+```
+
+### ■ AdminLTEのpluginを使う
+上記の方法では、jquery-uiは読み込まれているが、AdminLTEのjquery-ui用のpluginは読み込まれていない。
+何か動かないものがあれば、以下のファイルの中を確認する必要がある。
+- node_modules/admin-lte/dist/js/pages/dashboard.js
+- node_modules/admin-lte/dist/js/pages/dashboard2.js
+
+2019/04/07時点ではsortableのpluginが欲しかったので、
+node_modules/admin-lte/dist/js/pages/dashboard.js
+のsortableに関わるところだけをコピーして、app/assets/javascripts/配下に新しくjsファイルを作成して、そこに追記した。
+
+参考記事
+- https://blog.seiyamaeda.com/12576 ← ほぼこれでできる
+- https://doruby.jp/users/maya/entries/_Rails_Rails_AdminLTE_AdminLTE_
+
+
+### ■ AdminLTEのテーマを変更する方法
+skinの名前を変更する。  
+skinはここから試して選べる。なお、右サイドバーからも試すことができる。
+https://adminlte.io/docs/2.4/layout
+
+app/views/layouts/application.html.erb
+```html
+<link rel="stylesheet" href="/admin_lte/dist/css/skins/skin-black.min.css">
+
+<body class="hold-transition skin-black sidebar-mini">
+```
+
+### ■ jquery-uiのtouch対応
+http://www.recipi.jp/10857
+node_modules
+```
+git clone git@github.com:furf/jquery-ui-touch-punch.git
+yarn add jquery-ui-touch-punch
+```
+app/assets/javascripts/application.js
+```js
+//= require jquery-ui-touch-punch/jquery.ui.touch-punch.min
+```
+app/views/layouts/application.html.erb
+```html
+<%= javascript_include_tag 'application' %>
+```
+
+# ■ favicon作成
+### ■ 画像の作成
+アイコンの色を変えて、以下のサイトで.icoに変換
+https://ao-system.net/favicon/
+
+### ■ 配置
+app/assets/images/favicon.ico
+
+### ■ 呼び出し
+app/views/layouts/application.html.erb
+```html
+<head>
+  <%= favicon_link_tag('favicon.ico') %>
+</head>
+```
+
+# RDoc表示方法
+ターミナルでコマンド入力  
+`yardoc app/helpers/* app/models/*   app/controllers/*`  
+`yard server`  
+http://localhost:8808/docs/index にアクセス  
+
+# 本番データの取得
+sh extract_data_from_production.sh
+
+# テストデータ挿入方法
+1. seedファイルを指定して挿入する方法  
+    `rails db:seed_from_file SEED_FILENAME='ファイル名' RAILS_ENV=環境`   
+    ファイル名はパス付き。パスはdb/からの相対パス。`db/seeds/sample_seeds.rb`なら`seeds/sample_seeds.rb`  
+    e.g  
+    `rails db:seed_from_file SEED_FILENAME='seeds/02_dummy_users_seeds.rb' RAILS_ENV=test`   
+( `dummy_users_password`はapplication.ymlに記載)
+2. seedsディレクトリ配下の全てのseedを実行  
+    `rails db:seeds RAILS_ENV=環境`
+
+
+### ■ 便利メソッド
+- current_user
+- partner
+- users_one?(object)
+- partners_one?(object)
+- Date.to_s_as_year_month  "2019-01"
+- String.to_japanese_year_month "2019-01" → "2019年01月"
+
+
+
+### ■ 配色
+```css
+{
+mushroom: #fef2e4;
+onion #fd974f;1
+  darker1: #e68947;
+  darker2: #cc7a3f;
+  darker3: #ffdbb3;
+redpepper: #c60000;
+driftwood: #805a3b;
+  darker1: #803900;
+  darker2: #662e00;
+  darker3: #4d2200;
+}
+```
+
+### ■ よく使うhtmlクラス
+- box-brown
+- btn-orange
+- btn-brown
+- text-red
+
+### ■ js リクエストパラメータ
+```js
+arg.period => "2018-08"
+arg.tab => "expenses"
+arg.category => "1"
+```
+
+### ■ userとpartnerのお金の計算式をあまりDRYにしすぎない。ややこしくてわからなくなる。
+
+### ■ 計算をするメソッドは計算して、delimitedは別にしたほうがいい。算出した値を使い回せなくなる。
+
+### ■ flash[:notice] は section.content-headerの中、タイトルの上に表示する。
+```html
+<section class="content-header">
+  <%= render 'shared/notice_flash_message' %>
+  <h1>予算一覧</h1>
+</section>
+```
