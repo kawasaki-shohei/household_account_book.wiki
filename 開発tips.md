@@ -171,29 +171,6 @@ app/views/layouts/application.html.erb
 `yard server`  
 http://localhost:8808/docs/index にアクセス  
 
-# 本番データの取得
-sh extract_data_from_production.sh
-
-# テストデータ挿入方法
-1. seedファイルを指定して挿入する方法  
-    `rails db:seed_from_file SEED_FILENAME='ファイル名' RAILS_ENV=環境`   
-    ファイル名はパス付き。パスはdb/からの相対パス。`db/seeds/sample_seeds.rb`なら`seeds/sample_seeds.rb`  
-    e.g  
-    `rails db:seed_from_file SEED_FILENAME='seeds/02_dummy_users_seeds.rb' RAILS_ENV=test`   
-( `dummy_users_password`はapplication.ymlに記載)
-2. seedsディレクトリ配下の全てのseedを実行  
-    `rails db:seeds RAILS_ENV=環境`
-
-
-### ■ 便利メソッド
-- current_user
-- partner
-- users_one?(object)
-- partners_one?(object)
-- Date.to_s_as_year_month  "2019-01"
-- String.to_japanese_year_month "2019-01" → "2019年01月"
-
-
 
 ### ■ 配色
 ```css
@@ -217,12 +194,25 @@ driftwood: #805a3b;
 - btn-brown
 - text-red
 
+### ■ トグルスイッチ
+https://www.seleqt.net/programming/toggle-switch-css/
+`application.html.erb`で実装している。
+
+
 ### ■ js リクエストパラメータ
 ```js
 arg.period => "2018-08"
 arg.tab => "expenses"
 arg.category => "1"
 ```
+
+### ■ 便利メソッド
+- current_user
+- partner
+- users_one?(object)
+- partners_one?(object)
+- Date.to_s_as_year_month  "2019-01"
+- String.to_japanese_year_month "2019-01" → "2019年01月"
 
 ### ■ userとpartnerのお金の計算式をあまりDRYにしすぎない。ややこしくてわからなくなる。
 
