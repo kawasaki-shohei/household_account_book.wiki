@@ -35,9 +35,21 @@ master.keyはgitには絶対にあげない。
 https://stage-habfoc.herokuapp.com/
 
 - credentialsを確認
+user1@gmail.com
 ```
 bin/rails credentials:show
 ```
+
+# 脆弱性対応
+### ■ jqeuryに脆弱性があるため、jqueryを3.4.0にアップデート 2019/05/25
+```
+yarn add jquery@3.4.0
+```
+
+### ■ rubyのアップデート
+
+
+### ■ railsのアップデート
 
 # stylesheet適応方法
 デフォルトなら`rails g`コマンドでassetsやhelperが自動生成されるが、  
@@ -176,7 +188,7 @@ http://localhost:8808/docs/index にアクセス
 ```css
 {
 mushroom: #fef2e4;
-onion #fd974f;1
+onion #fd974f;
   darker1: #e68947;
   darker2: #cc7a3f;
   darker3: #ffdbb3;
@@ -185,6 +197,16 @@ driftwood: #805a3b;
   darker1: #803900;
   darker2: #662e00;
   darker3: #4d2200;
+}
+```
+
+### ■ 変数に入れた色を使用
+```css
+{
+  background-color: var(--mushroom);
+  background-color: var(--onion);
+  background-color: var(--redpepper);
+  background-color: var(--driftwood);
 }
 ```
 
@@ -225,3 +247,8 @@ arg.category => "1"
   <h1>予算一覧</h1>
 </section>
 ```
+
+### ■ reactライブ更新方法
+rails s
+違うターミナルで
+./bin/webpack-dev-server
