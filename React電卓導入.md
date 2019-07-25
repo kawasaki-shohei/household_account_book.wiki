@@ -88,7 +88,7 @@ componentが必要な時はただ、このメソッドを呼び出す。
 例えば、
 app/views/fronts/index.html.erb
 ```html
-<%= render_react_component('Calculator') %>
+<%= render_react_component('Calculator', {}, {id: "calculator-wrapper", "data-calculator-for": "own-expense-paid-amount"}) %>
 ```
 
 ### ■ reduxなど必要ライブラリインストール
@@ -255,10 +255,21 @@ ActionView::Template::Error (Webpacker can't find application in /app/public/pac
 デプロイするとできた。
 
 ### ■ iosでstyleが変
-calculator componentを埋め込んだページだけh1のfontが明朝になっている。  
-→最初のソースのコピー元の人がfontの設定してた。
-電卓アイコンがずれている  
-電卓のディスプレイの文字色が薄い。
+・calculator componentを埋め込んだページだけh1のfontが明朝になっている。  
+→最初のソースのコピー元の人がfontの設定してた。  
+
+・電卓アイコンがずれている  
+→position: fixed などpositionを適応しているとずれることがあるらしい。
+これは今後フォームの近くで固定のボタンにするため回収しない。
+
+・電卓のディスプレイの文字色が薄い。
+inputのdisabledによって文字色もdisabled的になるらしい。以下を適用する。
+```css
+input {
+  -webkit-text-fill-color: black;
+  opacity: 1;
+}
+```
 
 
 ### ■ フォームにコピー機能

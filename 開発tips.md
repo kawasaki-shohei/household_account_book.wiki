@@ -22,12 +22,34 @@ bin/rails credentials:show
 config/master.key は，存在していなければ作られるし，存在していればそれが使われる。
 master.keyはgitには絶対にあげない。
 
+### ■ stagingとproductionでのmaster.key
+herokuでは環境変数にセットしている。
+```
+heroku config:set RAILS_MASTER_KEY=`cat config/master.key` --remote production
+heroku config:set RAILS_MASTER_KEY=`cat config/master.key` --remote staging
+```
+
+# 用語
+建て替え金 paid amount for both expenses
+繰越清算金 rollover
+
+### ■ シードデータ挿入
+db/seeds配下を全て挿入
+```
+rails db:seeds
+```
+dbディレクトリ配下のシードファイルを指定して挿入
+```
+rails db:seed_from_file SEED_FILENAME='seeds/00_category_masters_seeds.rb'
+rails db:seed_from_file SEED_FILENAME='seeds/02_admins_seeds.rb'
+```
 
 ### ■ 新機能を追加したときのチェックリスト
 - [ ] 通知しなくてもいいか
 - [ ] 計算方法を記載したか
 - [ ] Homeに記載したか
 - [ ] READMEに記載することはあるか
+- [ ] プレビューモードに影響ないか
 
 
 # staging環境ログインアカウント
@@ -40,6 +62,12 @@ user1@gmail.com
 bin/rails credentials:show
 ```
 
+# セッション
+セッション情報は、Railsのデフォルトの設定ではクッキーに保存
+4KB以上のデータは保存できない
+activerecord-session_store というGemを使うとDBにセッションの中身を保存できる。
+https://morizyun.github.io/ruby/rails-function-session-management.html
+
 # 脆弱性対応
 ### ■ jqeuryに脆弱性があるため、jqueryを3.4.0にアップデート 2019/05/25
 ```
@@ -47,15 +75,47 @@ yarn add jquery@3.4.0
 ```
 
 ### ■ rubyのアップデート
-
+ruby 2.5.1 →
 
 ### ■ railsのアップデート
+rails 5.1.4 → rails 5.2.2.1
+
+# Annotateの起動コマンド
+/Rakefile で設定する。
+今は、以下のときに発動する。
+`rails db:migrate`
+`rails db:rollback`
 
 # stylesheet適応方法
-デフォルトなら`rails g`コマンドでassetsやhelperが自動生成されるが、  
-`application.rb`で自動生成しないようにしてあるため、
-scssファイルを足したいなら、`app/assets/stylesheets/`配下にファイルを作成し、  
-`app/assets/stylesheets/application.css`に`@import 'ファイル名';`を追記する。
+### ■ 自動で読み込まれているcss (stylesheet_link_tag 'application' で読み込んでいる)
+- application.css
+- font-awesome
+- bootstrap/dist/css/bootstrap.min
+- admin-lte/dist/css/AdminLTE.min
+- common
+
+### ■ マイページで読み込まれているcss
+- overwrite_admin_lte
+- header
+- toggle_switch
+
+### ■ 管理画面で読み込まれているcss
+comming soon
+
+### ■ LPとログイン、新規登録ページのcss
+ログイン、新規登録ページは同じcssを使う。
+LPはゆくゆくは独自のものになるはずだから、ログインページのものを仮で使う。
+ログインページがhome.cssを読み込まないように注意
+
+### ■ 画面ごとに読み込むとき
+app/assets/stylesheets 配下に新しくcssファイルを作成  
+config/initializers/assets.rb に作成したcssファイルのファイル名を追記
+```html
+<%= content_for :other_css do %>
+  <%= stylesheet_link_tag '作成したcssファイル名' %>
+<% end %>
+```
+必ず再起動。再起動しないと読み込まれない。
 
 # AdminLTEの適応方法
 bootstrapやjqueryはgemを使わずに、
@@ -183,6 +243,14 @@ app/views/layouts/application.html.erb
 `yard server`  
 http://localhost:8808/docs/index にアクセス  
 
+# annotateを実行
+rails db:migrate
+で実行される。
+rails db:migrate:redoでは実行されていないため、
+最終的に
+rails db:migrate
+を実行して、annotateしてやる必要がある。
+
 
 ### ■ 配色
 ```css
@@ -252,3 +320,43 @@ arg.category => "1"
 rails s
 違うターミナルで
 ./bin/webpack-dev-server
+
+### ■ react componentにhtml属性を付与する
+react-railsを使っていれば、react_componentメソッドでreact componentを呼び出す。
+その引数にhtmlのid名やdata属性を付与できる。
+```rb
+react_component('Calculator', {}, {id: "calculator-wrapper", "data-calculator-for": "own-expense-paid-amount"})
+```
+
+### ■ session[:analyses_params]の値のキー
+```rb
+{"tab"=>"expenses", "period"=>"2019-06", "category"=>"3"}
+```
+だったりするが、キーでアクセスするために`Hash#with_indifferent_access`や`deep_symbolize_keys`を使っても、
+次のアクションでは文字列に変換されてしまう。
+なので取得するときは、文字列でキーを指定する。
+```rb
+session['analyses_params']['period'] #=> "2019-06"
+```
+このとき最初のセッションのキーである`analyses_params`はシンボルでも文字列でも取得できる。
+
+
+# ランダムに出費をインサートする
+```rb
+user.insert_categories
+user.insert_expenses_for_a_month(year: 2019, month: 03)
+```
+
+
+## scenic で RDMSのVIEWの更新
+### ■ 注意点
+・scenicはデフォルトでは既存のviewをdrop createする。  
+・viewを更新したいときは、初めて生成した時と同じコマンドを叩くと、versionを自動でインクリメントして新しいmigrationファイルを作ってくれる。  
+・schemaにはカラム名がきちんと羅列されるため、`column.*`を使ってsqlを書くほうがいいが、カラム名を変えたときは、sqlの内容は同じでいいのでviewを更新するマイグレーションを実行しなければいけない。
+
+
+### ■ 更新が必要なとき
+・repeat_expensesのテーブル構造の変更時  
+```
+rails g scenic:view latest_repeat_expenses
+```
