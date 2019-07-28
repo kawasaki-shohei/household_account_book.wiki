@@ -6,9 +6,12 @@
 # ライブラリバージョン
 - AdminLTE 2.4.5
 - Bootstrap 3.3.7
-- jquery 3
+- jquery 3.4.0
 - jquery-ui 1.11.4
 
+# adminアカウント
+https://pairmoney.herokuapp.com/admin
+admin@gmail.com
 
 # ローカル開発
 credentials編集
@@ -74,7 +77,7 @@ https://morizyun.github.io/ruby/rails-function-session-management.html
 yarn add jquery@3.4.0
 ```
 
-### ■ rubyのアップデート
+### ■ rubyのアップデート(未対応)
 ruby 2.5.1 →
 
 ### ■ railsのアップデート
