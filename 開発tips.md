@@ -331,6 +331,13 @@ react-railsを使っていれば、react_componentメソッドでreact component
 react_component('Calculator', {}, {id: "calculator-wrapper", "data-calculator-for": "own-expense-paid-amount"})
 ```
 
+### ■ README.mdからMITライセンスを消さない。
+**必須**  
+これがないと`rails assets:precompile`がエラーもなく失敗する。
+```md
+[MIT](https://github.com/tcnksm/tool/blob/master/LICENCE)
+```
+
 ### ■ session[:analyses_params]の値のキー
 ```rb
 {"tab"=>"expenses", "period"=>"2019-06", "category"=>"3"}
