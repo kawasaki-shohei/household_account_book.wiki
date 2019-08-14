@@ -21,29 +21,18 @@ $ rails db:seeds
 $ rails db:seed_from_file SEED_FILENAME='ファイル名(/db/配下からのパス付き)'
 ```
 
-5. AdminLTEのインストール
+5. node modulesのインストール
+package.jsonに記載されているモジュールのインストール
 ```bash
-$ yarn add admin-lte@2.4.5
+$ yarn install
 ```
 
-6. jquery-ui-touch-punchのインストール
-タッチに操作に対応させるため。
-https://github.com/furf/jquery-ui-touch-punch
-```bash
-$ yarn add jquery-ui-touch-punch
-```
-
-7. 電卓機能にに必要なライブラリをインストール
-```bash
-$ yarn add decimal.js redux babel-polyfill react-redux
-```
-
-8. test環境のマスターデータを挿入
+6. test環境のマスターデータを挿入
 ```bash
 $ RAILS_ENV=test rails db:seed_from_file SEED_FILENAME='seeds/00_category_masters_seeds.rb'
 ```
 
-9. Railsサーバー起動
+7. Railsサーバー起動
 ```bash
 $ rails server
 ```

@@ -370,3 +370,8 @@ user.insert_expenses_for_a_month(year: 2019, month: 03)
 ```
 rails g scenic:view latest_repeat_expenses
 ```
+
+### ■ Docker
+・OSに関わるyarnのインストールやポスグレのインストールなどは、Dockerfileに記載する。
+・DBが起動していないと実行できなかったり、アプリのソースコードに影響を与えるコマンド(bundleコマンドやrailsコマンド)は、`docker-compose up -d`の時に実行される`init.sh`に記載する。
+・新しいgemを加えて`bundle install`しても、gemがないとおこらえるときは、ターミナルから`docker-compose build`をしてみる。
