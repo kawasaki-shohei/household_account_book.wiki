@@ -30,6 +30,7 @@ herokuでは環境変数にセットしている。
 ```
 heroku config:set RAILS_MASTER_KEY=`cat config/master.key` --remote production
 heroku config:set RAILS_MASTER_KEY=`cat config/master.key` --remote staging
+heroku config:set RAILS_MASTER_KEY=`cat config/master.key` --remote preview
 ```
 
 # 用語
@@ -44,6 +45,7 @@ rails db:seeds
 dbディレクトリ配下のシードファイルを指定して挿入
 ```
 rails db:seed_from_file SEED_FILENAME='seeds/00_category_masters_seeds.rb'
+rails db:seed_from_file SEED_FILENAME='seeds/01_notification_messages_seeds.rb'
 rails db:seed_from_file SEED_FILENAME='seeds/02_admins_seeds.rb'
 ```
 
@@ -52,7 +54,7 @@ rails db:seed_from_file SEED_FILENAME='seeds/02_admins_seeds.rb'
 - [ ] 計算方法を記載したか
 - [ ] Homeに記載したか
 - [ ] READMEに記載することはあるか
-- [ ] プレビューモードに影響ないか
+- [ ] デモモードに影響ないか
 
 
 # staging環境ログインアカウント
@@ -371,7 +373,13 @@ user.insert_expenses_for_a_month(year: 2019, month: 03)
 rails g scenic:view latest_repeat_expenses
 ```
 
-### ■ Docker
+# Docker
+### ■ 注意点
 ・OSに関わるyarnのインストールやポスグレのインストールなどは、Dockerfileに記載する。
 ・DBが起動していないと実行できなかったり、アプリのソースコードに影響を与えるコマンド(bundleコマンドやrailsコマンド)は、`docker-compose up -d`の時に実行される`init.sh`に記載する。
 ・新しいgemを加えて`bundle install`しても、gemがないとおこらえるときは、ターミナルから`docker-compose build`をしてみる。
+
+
+# slack
+### ■ Webhook URL取得
+https://pairmoney.slack.com/apps/new/A0F7XDUAZ--incoming-webhook
