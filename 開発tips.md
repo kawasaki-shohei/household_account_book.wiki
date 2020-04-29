@@ -108,7 +108,7 @@ rails 5.1.4 → rails 5.2.2.1
 comming soon
 
 ### ■ LPとログイン、新規登録ページのcss
-ログイン、新規登録ページは同じcssを使う。
+ログイン、新規登録ページは同じcssを使う。(login.css)
 LPはゆくゆくは独自のものになるはずだから、ログインページのものを仮で使う。
 ログインページがhome.cssを読み込まないように注意
 
@@ -381,5 +381,35 @@ rails g scenic:view latest_repeat_expenses
 
 
 # slack
+https://qiita.com/kshibata101/items/0e13c420080a993c5d16
+この記事によると旧方式で設定していることになる。
+
 ### ■ Webhook URL取得
-https://pairmoney.slack.com/apps/new/A0F7XDUAZ--incoming-webhook
+・Webhook URLの設定画面
+https://pairmoney.slack.com/apps/A0F7XDUAZ--incoming-webhook-?next_id=0
+・既存のIncoming Webhook
+https://pairmoney.slack.com/services/730649793861?updated=1
+
+slack_webhook_url: https://hooks.slack.com/services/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
+Rails.application.credentials.slack_webhook_url
+CONFIG[:slack_webhook_url]
+
+※webhook urlはの登録方法は新方式あるが、gem slack-notifier が旧方式しか対応していないかどうかを検証していない。
+https://qiita.com/kshibata101/items/0e13c420080a993c5d16
+
+
+# settingslogic のクラスをyamlを追加して、設定値を増やす時
+1. config/settings/配下にyamlファイルを追加し、設定値を記載
+touch config/settings/user_settings.yml
+```yml
+max_username_letters: 10
+```
+
+2. config/initializers/settings/配下にクラスを追加
+touch config/initializers/settings/user_settings.rb
+```rb
+class UserSettings < Settingslogic
+  source "#{Rails.root}/config/settings/user_settings.yml"
+  namespace Rails.env
+end
+```
